@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/jwcarman/continuum/actions/workflows/maven.yml/badge.svg)](https://github.com/jwcarman/continuum/actions/workflows/maven.yml)
 [![CodeQL](https://github.com/jwcarman/continuum/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/jwcarman/continuum/actions/workflows/github-code-scanning/codeql)
-[![Docs](https://github.com/jwcarman/continuum/actions/workflows/docs.yml/badge.svg)](https://jwcarman.github.io/continuum/)
+[![Docs](https://github.com/jwcarman/continuum/actions/workflows/docs.yml/badge.svg)](https://jwcarman.org/continuum/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Java](https://img.shields.io/badge/dynamic/xml?url=https://raw.githubusercontent.com/jwcarman/continuum/main/pom.xml&query=//*[local-name()='maven.compiler.release']/text()&label=Java&color=orange)](https://openjdk.org/)
 [![Maven Central](https://img.shields.io/maven-central/v/org.jwcarman.continuum/continuum-core)](https://central.sonatype.com/artifact/org.jwcarman.continuum/continuum-core)
@@ -15,7 +15,7 @@
 
 Durable computation coordination for Java.
 
-**[Documentation](https://jwcarman.github.io/continuum/)**
+**[Documentation](https://jwcarman.org/continuum/)**
 
 > **One computation. One eventual result. Any number of durable continuations.**
 
