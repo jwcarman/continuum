@@ -16,7 +16,7 @@
 
 site_name: Continuum
 site_description: Durable computation coordination for Java.
-site_url: https://jwcarman.github.io/continuum/
+site_url: https://jwcarman.org/continuum/
 repo_url: https://github.com/jwcarman/continuum
 repo_name: jwcarman/continuum
 edit_uri: edit/main/docs/
