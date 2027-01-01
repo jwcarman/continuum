@@ -1,5 +1,16 @@
 # Continuum
 
+!!! warning "Continuum is retired"
+
+    There will be no new features, fixes or
+    security updates, and 0.5.0 is the last release. It stays on Maven Central, and the source stays
+    on GitHub under the Apache License.
+
+    For new work, look at [Pawl](https://jwcarman.org/pawl/): durable state machines for Java, with
+    answers that arrive later, deadlines and retries, and steps that join your own transaction. Pawl is
+    **not a drop-in replacement**. It runs on Postgres only, you model the process as a state machine,
+    and there is no tool to move Continuum's data across.
+
 Durable computation coordination for Java.
 
 > **One computation. One eventual result. Any number of durable continuations.**

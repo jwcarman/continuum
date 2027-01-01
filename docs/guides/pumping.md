@@ -7,7 +7,20 @@ running — if one never runs, deliveries wait, expired computations sit
 pending, results accumulate. Liveness degrades; correctness never does.
 
 ```java
-scheduler.scheduleWithFixedDelay(() ->
+// An exception that escapes a scheduled task cancels it for good, so catch it here.
+static Runnable guarded(String pump, Runnable run) {
+    return () -> {
+        try {
+            run.run();
+        } catch (RuntimeException e) {
+            log.warn("{} failed; trying again on the next run", pump, e);
+        }
+    };
+}
+```
+
+```java
+scheduler.scheduleWithFixedDelay(guarded("deliverResults", () ->
     toolCalls.deliverResults(BatchSize.of(25), delivery -> {
         var continuation = delivery.continuation();
         switch (delivery.outcome()) {
@@ -15,18 +28,22 @@ scheduler.scheduleWithFixedDelay(() ->
             case TypedOutcome.Failure<ToolCallResult>(var message) -> backlog.recordFailure(continuation, message);
             case TypedOutcome.Expired<ToolCallResult>(var kind, var message) -> backlog.recordTimeout(continuation, kind);
         }
-    }), 0, 1, TimeUnit.SECONDS);
+    })), 0, 1, TimeUnit.SECONDS);
 
-scheduler.scheduleWithFixedDelay(() ->
+scheduler.scheduleWithFixedDelay(guarded("retryExpiredComputations", () ->
     toolCalls.retryExpiredComputations(BatchSize.of(12), Retry.of(r -> r
         .atMost(3)
-        .handler((descriptor, ctx) -> toolRuntime.dispatch(descriptor, ctx.computationId())))),
+        .handler((descriptor, ctx) -> toolRuntime.dispatch(descriptor, ctx.computationId()))))),
     5, 15, TimeUnit.SECONDS);
 
-scheduler.scheduleWithFixedDelay(() ->
-    toolCalls.purgeExpiredResults(BatchSize.of(200), ResultTtl.ofHours(1)),
+scheduler.scheduleWithFixedDelay(guarded("purgeExpiredResults", () ->
+    toolCalls.purgeExpiredResults(BatchSize.of(200), ResultTtl.ofHours(1))),
     1, 10, TimeUnit.MINUTES);
 ```
+
+The guard matters. `ScheduledExecutorService` cancels a task whose exception escapes, so without it one
+brief database outage stops that pump until the application restarts. Spring's `@Scheduled` methods
+log the exception and keep running, so they need no guard.
 
 Spring users: the same three calls as `@Scheduled` methods. Fixed-*delay* is
 the sensible default so a slow batch can't stack overlapping runs on one node

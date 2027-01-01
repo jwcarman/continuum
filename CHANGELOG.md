@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Deprecated
+
+- **Continuum is retired.** 0.5.0 is the last release. For new work, look at
+  [Pawl](https://jwcarman.org/pawl/), which is not a drop-in replacement.
+
+### Fixed
+
+- The documented pumps catch exceptions. Without that, one brief database outage cancelled a pump
+  scheduled on a `ScheduledExecutorService` until the application restarted.
+
 ## [0.5.0] - 2026-08-26
 
 ### Changed
