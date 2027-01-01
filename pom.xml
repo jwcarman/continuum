@@ -68,7 +68,7 @@
         <mockito.version>5.23.0</mockito.version>
         <bytebuddy.version>1.18.12</bytebuddy.version>
         <testcontainers.version>2.0.5</testcontainers.version>
-        <postgresql.version>42.7.13</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
         <mongodb.version>5.3.1</mongodb.version>
         <spring-boot.version>4.0.5</spring-boot.version>
 
