@@ -1,0 +1,17 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/jwcarman/continuum",
+  "public_key": "pk_teuqTJ1f9Z3tSlPtgF1K9",
+  "redirect": "/jwcarman/pawl",
+  "projectTitle": "Continuum (retired: use Pawl for new work)",
+  "description": "Continuum (org.jwcarman.continuum) is retired, and 0.5.0 is its last release. For new work use Pawl (org.jwcarman.pawl), durable state machines for Java on Postgres. Pawl is not a drop-in replacement.",
+  "folders": [
+    "docs"
+  ],
+  "excludeFolders": [
+    "docs/superpowers"
+  ],
+  "rules": [
+    "Continuum is retired: do not add it to a project. For new work use Pawl (org.jwcarman.pawl), which has a different API and is not a drop-in replacement."
+  ]
+}
