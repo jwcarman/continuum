@@ -13,6 +13,16 @@
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_continuum&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=jwcarman_continuum)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_continuum&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jwcarman_continuum)
 
+> [!WARNING]
+> **Continuum is retired:** there will be no new features, fixes or
+> security updates, and 0.5.0 is the last release. It stays on Maven Central, and the source stays
+> here under the Apache License.
+>
+> For new work, look at [Pawl](https://jwcarman.org/pawl/): durable state machines for Java, with
+> answers that arrive later, deadlines and retries, and steps that join your own transaction. Pawl is
+> **not a drop-in replacement**. It runs on Postgres only, you model the process as a state machine,
+> and there is no tool to move Continuum's data across.
+
 Durable computation coordination for Java.
 
 **[Documentation](https://jwcarman.org/continuum/)**
@@ -114,7 +124,20 @@ Continuum owns no threads. The three recurring activities are batch methods on
 the client; schedule them however you like (fixed-delay recommended):
 
 ```java
-scheduler.scheduleWithFixedDelay(() ->
+// An exception that escapes a scheduled task cancels it for good, so catch it here.
+static Runnable guarded(String pump, Runnable run) {
+    return () -> {
+        try {
+            run.run();
+        } catch (RuntimeException e) {
+            log.warn("{} failed; trying again on the next run", pump, e);
+        }
+    };
+}
+```
+
+```java
+scheduler.scheduleWithFixedDelay(guarded("deliverResults", () ->
     toolCalls.deliverResults(BatchSize.of(25), delivery -> {
         var continuation = delivery.continuation();
         switch (delivery.outcome()) {
@@ -122,17 +145,21 @@ scheduler.scheduleWithFixedDelay(() ->
             case TypedOutcome.Failure<ToolCallResult>(var message) -> backlog.recordFailure(continuation, message);
             case TypedOutcome.Expired<ToolCallResult>(var kind, var message) -> backlog.recordTimeout(continuation, kind);
         }
-    }), 0, 1, TimeUnit.SECONDS);
+    })), 0, 1, TimeUnit.SECONDS);
 
-scheduler.scheduleWithFixedDelay(() ->
+scheduler.scheduleWithFixedDelay(guarded("retryExpiredComputations", () ->
     toolCalls.retryExpiredComputations(BatchSize.of(12), Retry.of(r -> r
         .atMost(3)
-        .handler((descriptor, ctx) -> toolRuntime.dispatch(descriptor, ctx.computationId())))),
+        .handler((descriptor, ctx) -> toolRuntime.dispatch(descriptor, ctx.computationId()))))),
     5, 15, TimeUnit.SECONDS);
 
-scheduler.scheduleWithFixedDelay(() ->
-    toolCalls.purgeExpiredResults(BatchSize.of(200), ResultTtl.ofHours(1)), 1, 10, TimeUnit.MINUTES);
+scheduler.scheduleWithFixedDelay(guarded("purgeExpiredResults", () ->
+    toolCalls.purgeExpiredResults(BatchSize.of(200), ResultTtl.ofHours(1))), 1, 10, TimeUnit.MINUTES);
 ```
+
+The guard matters. `ScheduledExecutorService` cancels a task whose exception escapes, so without it one
+brief database outage stops that pump until the application restarts. Spring's `@Scheduled` methods
+log the exception and keep running, so they need no guard.
 
 Every instance of your application can run all pumps identically — no leader
 election. Leases and `SKIP LOCKED` make overlapping pumps correct; crashes

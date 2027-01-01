@@ -1,5 +1,9 @@
 # Getting Started
 
+!!! warning "Continuum is retired"
+
+    Do not start new work on it. See [the notice](../index.md).
+
 ## Coordinates
 
 ```xml
